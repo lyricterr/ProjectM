@@ -4,7 +4,7 @@
   "description": "项目管家 ProjectM - 单机项目与文档管理桌面应用",
   "main": "./out/main/index.js",
   "author": "ProjectM",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "private": true,
   "type": "commonjs",
   "engines": {
