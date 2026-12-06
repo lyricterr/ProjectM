@@ -1,20 +1,26 @@
-﻿# 项目管家（ProjectM）
+# 项目管家（ProjectM）
 
 > 一个 Windows 单机离线的个人项目管理工具。解决三件事：**文件不乱放、进度不糊涂、事情不忘**。
 >
-> 当前状态：**v1.0 已实现并通过冒烟测试**（Electron 33 + React 18 + Ant Design 5 + SQLite）。
+> 当前状态：**v1.1.0 已实现并通过 21 步冒烟、72 个单测与真机走查**（Electron 33 + React 18 + Ant Design 5 + SQLite）。
 > 可直接运行开发态（`pnpm dev`），也可打包成绿色版（`pnpm dist` → `release/win-unpacked/ProjectM.exe`，整个目录拷走即用）。
+>
+> 仓库：<https://github.com/lyricterr/ProjectM> · 许可：Apache-2.0
 
 ---
 
 ## 0. 快速开始
 
+> 环境：Windows 10/11 x64、Node 22 LTS、pnpm 9。
+
 ```powershell
-pnpm install --ignore-scripts   # 本机无 MSVC，必须跳过原生编译
+git clone https://github.com/lyricterr/ProjectM.git
+cd ProjectM
+pnpm install --ignore-scripts   # 未装 MSVC 时必须跳过原生编译
 pnpm rebuild                    # 拉取 better-sqlite3 的 Electron 预编译二进制（缺失时才需要）
 pnpm dev                        # 启动开发态（自动清 ELECTRON_RUN_AS_NODE）
 pnpm test                       # vitest，纯逻辑单测
-pnpm smoke                      # 在 Electron 内跑 18 步全链路冒烟
+pnpm smoke                      # 在 Electron 内跑 21 步全链路冒烟
 pnpm dist                       # 打包绿色版到 release/win-unpacked
 ```
 
@@ -75,7 +81,7 @@ pnpm dist                       # 打包绿色版到 release/win-unpacked
 ## 4. 仓库结构
 
 ```
-D:\ProjectM\
+ProjectM/
 ├─ src\
 │  ├─ main\         主进程：bootstrap / db（迁移+仓储）/ ipc（17 个域）/ services（19 个）/ fs / scheduler
 │  ├─ preload\      contextBridge 白名单
@@ -101,7 +107,7 @@ D:\ProjectM\
 
 ---
 
-## 6. 本机环境硬约束（换机器请先看这段）
+## 6. 开发环境硬约束（换机器请先看这段）
 
 1. 本机只有 Node 22 + pnpm，**没有 Visual Studio/MSVC** → 安装依赖必须 `pnpm install --ignore-scripts`，better-sqlite3 用 electron-v130 预编译包（`pnpm rebuild` 从 npmmirror 拉取）。
 2. 宿主 shell 注入了 `ELECTRON_RUN_AS_NODE=1`，直接跑 electron 会变纯 Node；所有启动走 `scripts/dev.mjs` / `scripts/smoke.mjs`（会自动清除）。
@@ -121,4 +127,4 @@ D:\ProjectM\
 
 ---
 
-版本：v1.0（已实现） · 更新日期：2026-11-28
+版本：v1.1.0（已实现） · 更新日期：2026-12-06
