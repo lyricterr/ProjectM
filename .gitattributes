@@ -1,0 +1,20 @@
+# 统一按 LF 存储，避免 Windows/Linux 换行差异污染 diff
+* text=auto eol=lf
+
+# 二进制文件不做换行转换
+*.png binary
+*.ico binary
+*.jpg binary
+*.gif binary
+*.zip binary
+*.exe binary
+*.node binary
+*.db binary
+
+# 这些文件语法按各自语言高亮
+*.ts text
+*.tsx text
+*.sql text
+*.md text
+*.json text
+*.yml text

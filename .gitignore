@@ -1,0 +1,21 @@
+# 依赖与构建产物
+node_modules/
+out/
+dist/
+release/
+*.log
+install.log
+
+# 运行时数据（绿色包数据目录）
+data/
+.dev-data/
+.smoke-data/
+.cache/
+
+# 临时文件
+*.tmp
+.projectm-tmp
+
+# 系统
+.DS_Store
+Thumbs.db
