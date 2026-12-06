@@ -280,23 +280,26 @@ export function generate(dateStr?: string): ReminderItem[] {
     if (item) created.push(item)
   }
 
-  // 6) 每日简报：今日待办数 + 逾期数
+  // 6) 每日简报：今日待办数 + 逾期数。
+  //    没有任何待办/逾期时不生成，避免每天推送一条「今日 0 项待办，0 项逾期」的空通知。
   const dueTodayCount = count(
     `SELECT COUNT(*) AS c FROM todos
      WHERE deleted_at IS NULL AND status IN ('pending','in_progress') AND due_date = @date`,
     { date }
   )
-  const brief = insertIfNew({
-    dedupeKey: `daily_brief:${date}`,
-    refType: 'system',
-    refId: null,
-    projectId: null,
-    title: '今日待办简报',
-    body: `今日 ${dueTodayCount} 项待办，${overdueCount} 项逾期`,
-    level: 'info',
-    scheduledFor: date
-  })
-  if (brief) created.push(brief)
+  if (dueTodayCount > 0 || overdueCount > 0) {
+    const brief = insertIfNew({
+      dedupeKey: `daily_brief:${date}`,
+      refType: 'system',
+      refId: null,
+      projectId: null,
+      title: '今日待办简报',
+      body: `今日 ${dueTodayCount} 项待办，${overdueCount} 项逾期`,
+      level: 'info',
+      scheduledFor: date
+    })
+    if (brief) created.push(brief)
+  }
 
   if (created.length > 0) {
     writeLog({
@@ -395,6 +398,28 @@ export function clearRead(): number {
 export function cleanupRead(keepDays = 30): number {
   const cutoff = addDays(today(), -keepDays)
   return run("DELETE FROM reminders WHERE status <> 'unread' AND scheduled_for < @cutoff", { cutoff }).changes
+}
+
+/**
+ * 清理历史遗留的「空内容」提醒（v1.2）。
+ *
+ * 早期版本会在没有待办、没有逾期时也生成「今日 0 项待办，0 项逾期」的每日简报，
+ * 或在没有可复盘内容时生成「完成 0 项 · 逾期 0 项 · 未完成 0 项」的周复盘提醒。
+ * 这类提醒对用户没有信息量，启动后统一置为 dismissed，避免继续占着铃铛未读数。
+ */
+export function dismissEmptyReminders(): number {
+  const ts = nowIso()
+  const result = run(
+    `UPDATE reminders SET status = 'dismissed', updated_at = @ts
+     WHERE status = 'unread'
+       AND (
+         body IS NULL OR TRIM(body) = ''
+         OR body LIKE '%0 项待办，0 项逾期%'
+         OR (ref_type = 'system' AND body LIKE '完成 0 项%')
+       )`,
+    { ts }
+  )
+  return result.changes
 }
 
 export function markToastShown(id: number): void {

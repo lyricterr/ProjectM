@@ -79,15 +79,23 @@ function syncTray(): void {
   })
 }
 
-/** 取当天待发 Toast 的提醒：未读、未发过、当天生成 */
+/** 取当天待发 Toast 的提醒：未读、未发过、当天生成；空内容提醒直接跳过并标记已弹 */
 function pendingToastItems(day: string): ReminderItem[] {
-  return reminderService
+  const items = reminderService
     .list({ status: 'unread', page: 1, pageSize: 200 })
     .rows.filter((item) => {
       if (item.toastShownAt) return false
       if (item.scheduledFor !== day) return false
       return true
     })
+  return items.filter((item) => {
+    const body = (item.body ?? '').trim()
+    const title = (item.title ?? '').trim()
+    if (body.length > 0 && title.length > 0) return true
+    // 历史遗留的空内容提醒：不弹窗，直接标记为已弹，避免每天重复
+    reminderService.markToastShown(item.id)
+    return false
+  })
 }
 
 function dispatchToasts(items: ReminderItem[], settings: ReturnType<typeof getSettings>): number {
@@ -151,6 +159,14 @@ async function tick(): Promise<void> {
       if (weekly) created += 1
     } catch (error) {
       log.error('[提醒调度] 生成每周复盘提醒失败：', error)
+    }
+
+    // 清理历史遗留的空内容提醒（如「今日 0 项待办，0 项逾期」），避免继续占据未读数
+    try {
+      const dismissed = reminderService.dismissEmptyReminders()
+      if (dismissed > 0) log.info(`[提醒调度] 已清理 ${dismissed} 条空内容提醒`)
+    } catch (error) {
+      log.error('[提醒调度] 清理空内容提醒失败：', error)
     }
 
     if (now.getHours() >= 9 && !isInDnd(now)) {

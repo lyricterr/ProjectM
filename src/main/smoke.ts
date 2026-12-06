@@ -1,4 +1,4 @@
-﻿/**
+/**
  * 无头全链路冒烟（T7-05 相关，`pnpm smoke`）
  *
  * 为什么不用 vitest：本机 better-sqlite3 是 Electron ABI 130 的预编译二进制，
@@ -117,6 +117,16 @@ export async function runSmoke(): Promise<boolean> {
       assertTrue(settings.wizardCompleted, '向导完成后 wizardCompleted 应为 true')
       assertTrue(settings.projectRoot === projectRoot, '项目根目录未写入')
       return `数据目录 ${paths.dataDir}`
+    })
+
+    await step('空库不产生空通知', async () => {
+      const tickResult = await invokeLocal('reminder:tick', { force: true })
+      assertTrue(tickResult.created === 0, `空库不应生成提醒，实际生成 ${tickResult.created} 条`)
+      const inbox = await invokeLocal('reminder:list', { status: 'all', page: 1, pageSize: 100 })
+      assertTrue(inbox.total === 0, `空库提醒中心应为空，实际 ${inbox.total} 条`)
+      const unread = await invokeLocal('reminder:unreadCount', {})
+      assertTrue(unread.unread === 0, `空库未读数应为 0，实际 ${unread.unread}`)
+      return '0 条提醒 / 0 未读（没有待办与逾期时不通知）'
     })
 
     await step('分类模板与目录骨架', async () => {

@@ -311,6 +311,20 @@ export function maybeGenerateWeeklyReview(day: string): ReminderItem | null {
   if (exists) return null
 
   const data = getWeeklyReview({ weekStart: reviewWeekStart })
+
+  // 上周没有任何可复盘内容时不生成提醒：没有新增/完成/逾期待办，也没有待办、里程碑或回款事件，
+  // 避免每周一推送一条「完成 0 项 · 逾期 0 项 · 未完成 0 项」的空通知。
+  const stats = data.stats
+  const hasReviewContent =
+    stats.createdCount > 0 ||
+    stats.completedCount > 0 ||
+    stats.overdueCount > 0 ||
+    stats.stillOverdueCount > 0 ||
+    stats.openCount > 0 ||
+    stats.doneStageCount > 0 ||
+    stats.receivedPaymentCount > 0
+  if (!hasReviewContent) return null
+
   const weekStartText = data.weekStart.slice(5)
   const weekEndText = data.weekEnd.slice(5)
   const title = `上周复盘（${weekStartText} ~ ${weekEndText}）`

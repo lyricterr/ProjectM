@@ -1,6 +1,6 @@
 {
   "name": "projectm",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "项目管家 ProjectM - 单机项目与文档管理桌面应用",
   "main": "./out/main/index.js",
   "author": "ProjectM",
