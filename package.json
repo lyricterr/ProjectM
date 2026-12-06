@@ -1,0 +1,60 @@
+{
+  "name": "projectm",
+  "version": "1.1.0",
+  "description": "项目管家 ProjectM - 单机项目与文档管理桌面应用",
+  "main": "./out/main/index.js",
+  "author": "ProjectM",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs dev",
+    "start": "node scripts/dev.mjs preview",
+    "typecheck:node": "tsc --noEmit -p tsconfig.node.json",
+    "typecheck:web": "tsc --noEmit -p tsconfig.web.json",
+    "typecheck": "npm run typecheck:node && npm run typecheck:web",
+    "build": "npm run typecheck && electron-vite build",
+    "dist": "npm run build && electron-builder --win --x64 --dir && node scripts/post-dist.mjs",
+    "rebuild": "node scripts/rebuild-sqlite.mjs",
+    "test": "vitest run",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "adm-zip": "0.5.16",
+    "better-sqlite3": "11.7.0",
+    "dayjs": "1.11.13",
+    "electron-log": "5.2.4",
+    "exceljs": "4.4.0",
+    "zod": "3.24.1"
+  },
+  "pnpm": {
+    "overrides": {
+      "archiver-utils": "3.0.4"
+    }
+  },
+  "devDependencies": {
+    "@ant-design/icons": "5.5.2",
+    "@electron/rebuild": "3.7.1",
+    "@types/adm-zip": "0.5.7",
+    "@types/better-sqlite3": "7.6.12",
+    "@types/node": "22.10.2",
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@vitejs/plugin-react": "4.3.4",
+    "antd": "5.22.5",
+    "electron": "33.4.11",
+    "electron-builder": "25.1.8",
+    "electron-vite": "2.3.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "6.28.0",
+    "tsx": "4.19.2",
+    "typescript": "5.7.2",
+    "vite": "5.4.11",
+    "vitest": "2.1.8",
+    "zustand": "5.0.2"
+  }
+}

@@ -1,0 +1,40 @@
+appId: com.projectm.desktop
+productName: 项目管家
+executableName: ProjectM
+copyright: Copyright © 2026 ProjectM
+
+directories:
+  buildResources: build
+  output: release
+
+files:
+  - out/**/*
+  - package.json
+  # electron-builder 的依赖收集会把 archiver-utils 只放进 archiver/node_modules，
+  # 而顶层 zip-stream 需要它；这里显式补上顶层副本，否则打包后 exceljs 加载失败
+  - node_modules/archiver-utils/**/*
+  - node_modules/zip-stream/node_modules/**/*
+
+asar: true
+asarUnpack:
+  - node_modules/better-sqlite3/**
+npmRebuild: false
+
+win:
+  target:
+    - target: dir
+      arch:
+        - x64
+  icon: build/icon.ico
+  requestedExecutionLevel: asInvoker
+  # 本机无法解压 winCodeSign（含符号链接），改为打包后用 build/tools/rcedit 写入图标与版本
+  signAndEditExecutable: false
+  artifactName: ${productName}-${version}-${arch}.${ext}
+
+extraResources:
+  - from: resources
+    to: resources
+    filter:
+      - '**/*'
+
+publish: null
