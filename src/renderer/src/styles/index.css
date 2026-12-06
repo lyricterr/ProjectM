@@ -120,6 +120,12 @@ body {
   display: flex;
   align-items: center;
   margin-left: 8px;
+  /* 必须从自绘标题栏的拖拽区里排除，否则点击会被当作拖动窗口，按钮不触发 */
+  -webkit-app-region: no-drag;
+}
+
+.pm-window-controls * {
+  -webkit-app-region: no-drag;
 }
 
 .pm-wc-btn {

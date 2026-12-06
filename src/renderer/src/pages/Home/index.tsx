@@ -14,10 +14,12 @@ import type { PaymentItem } from '@shared/types/payment'
 import { formatMoney } from '@shared/utils/money'
 
 const CARD_BODY: CSSProperties = {
-  height: 232,
+  flex: 1,
+  minHeight: 0,
   display: 'flex',
   flexDirection: 'column',
-  gap: 8
+  gap: 8,
+  overflow: 'hidden'
 }
 
 const METRIC_STYLE: CSSProperties = { fontSize: 30, fontWeight: 600, lineHeight: '38px', color: '#1f1f1f' }
@@ -46,7 +48,7 @@ function StatCard({ title, extra, children, footer, loading }: StatCardProps): J
     <Card
       title={title}
       extra={extra}
-      style={{ height: 232 }}
+      style={{ height: '100%', width: '100%', display: 'flex', flexDirection: 'column' }}
       styles={{ body: { ...CARD_BODY, paddingTop: 12 } }}
     >
       {loading ? <Skeleton active title={false} paragraph={{ rows: 4 }} /> : children}
@@ -172,8 +174,11 @@ export default function HomePage(): JSX.Element {
   const skeletonGrid = (
     <Row gutter={[16, 16]}>
       {[0, 1, 2, 3].map((index) => (
-        <Col key={index} xs={24} lg={12}>
-          <Card style={{ height: 232 }} styles={{ body: CARD_BODY }}>
+        <Col key={index} xs={24} lg={12} style={{ display: 'flex' }}>
+          <Card
+            style={{ height: '100%', width: '100%', display: 'flex', flexDirection: 'column' }}
+            styles={{ body: CARD_BODY }}
+          >
             <Skeleton active title={false} paragraph={{ rows: 4 }} />
           </Card>
         </Col>
@@ -209,7 +214,7 @@ export default function HomePage(): JSX.Element {
       {data !== null ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <Row gutter={[16, 16]}>
-            <Col xs={24} lg={12}>
+            <Col xs={24} lg={12} style={{ display: 'flex' }}>
               <StatCard
                 title="项目总览"
                 extra={
@@ -220,11 +225,22 @@ export default function HomePage(): JSX.Element {
                 loading={loading}
               >
                 {noProject ? (
-                  <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="还没有项目">
-                    <Button type="primary" size="small" icon={<PlusOutlined />} onClick={() => navigate('/projects?new=1')}>
-                      新建项目
-                    </Button>
-                  </Empty>
+                  <div
+                    style={{
+                      flex: 1,
+                      minHeight: 0,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      overflow: 'hidden'
+                    }}
+                  >
+                    <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="还没有项目" style={{ margin: 0 }}>
+                      <Button type="primary" size="small" icon={<PlusOutlined />} onClick={() => navigate('/projects?new=1')}>
+                        新建项目
+                      </Button>
+                    </Empty>
+                  </div>
                 ) : (
                   <>
                     <div style={METRIC_STYLE}>{data.projectsTotal ?? data.counts.projectsActive}</div>
@@ -277,7 +293,7 @@ export default function HomePage(): JSX.Element {
               </StatCard>
             </Col>
 
-            <Col xs={24} lg={12}>
+            <Col xs={24} lg={12} style={{ display: 'flex' }}>
               <StatCard
                 title="今日待办"
                 extra={
@@ -327,7 +343,7 @@ export default function HomePage(): JSX.Element {
               </StatCard>
             </Col>
 
-            <Col xs={24} lg={12}>
+            <Col xs={24} lg={12} style={{ display: 'flex' }}>
               <StatCard
                 title="逾期事项"
                 extra={<Tag color="red">合计 {overdueTodo + overduePayment}</Tag>}
@@ -369,7 +385,7 @@ export default function HomePage(): JSX.Element {
               </StatCard>
             </Col>
 
-            <Col xs={24} lg={12}>
+            <Col xs={24} lg={12} style={{ display: 'flex' }}>
               <StatCard title="维保到期" extra={<Tag color="orange">30 天内</Tag>} loading={loading}>
                 <div style={{ ...METRIC_STYLE, color: maintenanceDue > 0 ? '#d46b08' : '#1f1f1f' }}>{maintenanceDue}</div>
                 <div style={SUB_STYLE}>30 天内到期（含已到期）的维保项目</div>

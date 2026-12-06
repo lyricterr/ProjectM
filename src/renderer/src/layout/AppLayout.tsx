@@ -44,7 +44,7 @@ const MENU_ITEMS = [
 
 function WindowControls(): JSX.Element {
   return (
-    <div className="pm-window-controls">
+    <div className="pm-window-controls pm-no-drag">
       <button
         type="button"
         className="pm-wc-btn"
